@@ -1,0 +1,36 @@
+import pandas as pd
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import silhouette_score
+import joblib
+
+# Step 1: Load Dataset
+data = pd.read_csv("Mall_Customers.csv")
+
+# Step 2: Select features for clustering
+features = data[['Age', 'Annual Income (k$)', 'Spending Score (1-100)']]
+
+# Step 3: Scale features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(features)
+
+# Step 4: Choose number of clusters (k)
+k = 5
+
+# Step 5: Train KMeans
+kmeans = KMeans(n_clusters=k, random_state=42)
+kmeans.fit(X_scaled)
+
+# Step 6: Evaluate clustering
+score = silhouette_score(X_scaled, kmeans.labels_)
+print(f"Silhouette Score for k={k}: {score:.3f}")
+
+# Step 7: Add cluster labels to original data
+data['Segment'] = kmeans.labels_
+
+# Step 8: Save scaler and model for later use
+joblib.dump(scaler, "scaler.pkl")
+joblib.dump(kmeans, "kmeans_model.pkl")
+
+# Optional: Save clustered data to CSV
+data.to_csv("Mall_Customers_segmented.csv", index=False)
